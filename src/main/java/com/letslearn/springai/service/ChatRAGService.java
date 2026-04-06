@@ -7,6 +7,8 @@ import java.util.List;
 public interface ChatRAGService {
 
     void saveData(List<String> list);
-    String chatTemplate(String query, String userId);
-    String chatTemplate1(String query, String userId);
+    String chatWithManualRag(String query, String userId);
+    String chatWithAdvisorBasedRag(String query, String userId);
+    String chatWithAdvisorBasedRag1(String query, String userId);
+
 }

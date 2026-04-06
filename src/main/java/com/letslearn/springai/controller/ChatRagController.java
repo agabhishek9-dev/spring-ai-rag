@@ -23,25 +23,37 @@ public class ChatRagController {
         return ResponseEntity.ok("Loaded");
     }
 
-    @GetMapping("/chat")
-    public ResponseEntity<String> chat(
+    @GetMapping("/chat-with-manual-rag")
+    public ResponseEntity<String> chatWithManualRag(
             @RequestParam(name = "query", required = false) String query,
             @RequestHeader(name="userId") String userID) {
 
         // Delegate the request to the advisor-based service method.
-        String response = chatRAGService.chatTemplate(query, userID);
+        String response = chatRAGService.chatWithManualRag(query, userID);
 
         // Return the generated response as HTTP 200 OK.
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/chat1")
-    public ResponseEntity<String> chat1(
+    @GetMapping("/chat-with-advisor-rag")
+    public ResponseEntity<String> chatWithAdvisorBasedRag(
             @RequestParam(name = "query", required = false) String query,
             @RequestHeader(name="userId") String userID) {
 
         // Delegate the request to the advisor-based service method.
-        String response = chatRAGService.chatTemplate1(query, userID);
+        String response = chatRAGService.chatWithAdvisorBasedRag(query, userID);
+
+        // Return the generated response as HTTP 200 OK.
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/chat-with-advisor-rag1")
+    public ResponseEntity<String> chatWithAdvisorBasedRag1(
+            @RequestParam(name = "query", required = false) String query,
+            @RequestHeader(name="userId") String userID) {
+
+        // Delegate the request to the advisor-based service method.
+        String response = chatRAGService.chatWithAdvisorBasedRag1(query, userID);
 
         // Return the generated response as HTTP 200 OK.
         return ResponseEntity.ok(response);

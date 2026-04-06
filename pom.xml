@@ -1,86 +1,228 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<!--
+    Maven project descriptor for the Spring AI RAG demo application.
+
+    Main purpose of this build:
+    - Spring Boot application setup
+    - Spring AI dependency management via BOM
+    - OpenAI model integration
+    - MariaDB vector store support for RAG
+    - Optional Lombok support
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<!-- Maven model version -->
 	<modelVersion>4.0.0</modelVersion>
+
+	<!--
+        Spring Boot parent POM
+
+        Why used:
+        - provides dependency version alignment for Spring Boot ecosystem
+        - preconfigures useful Maven plugin defaults
+        - simplifies project setup
+
+        Version here: 4.0.5
+    -->
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.0.5</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath/>
 	</parent>
+
+	<!-- Basic project coordinates -->
 	<groupId>com.letslearn</groupId>
 	<artifactId>springai_rag</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+
+	<!--
+        Project metadata
+
+        These are currently mostly placeholders.
+        They are optional for learning projects, but in real projects you
+        would normally fill name, description, license, SCM, and developer info.
+    -->
+	<name>springai_rag</name>
+	<description>Spring AI RAG demo with OpenAI and MariaDB vector store</description>
 	<url/>
+
 	<licenses>
 		<license/>
 	</licenses>
+
 	<developers>
 		<developer/>
 	</developers>
+
 	<scm>
 		<connection/>
 		<developerConnection/>
 		<tag/>
 		<url/>
 	</scm>
+
 	<properties>
+		<!-- Java language level used by the project -->
 		<java.version>21</java.version>
+
+		<!--
+            Spring AI version controlled through the BOM.
+
+            This value is used later inside dependencyManagement so that
+            all Spring AI modules resolve to a consistent compatible version.
+        -->
 		<spring-ai.version>2.0.0-M4</spring-ai.version>
 	</properties>
+
 	<dependencies>
+
+		<!--
+            Spring MVC starter
+
+            Provides:
+            - DispatcherServlet
+            - REST controller support
+            - embedded web server integration through Spring Boot
+            - JSON serialization support
+
+            Used because this project exposes HTTP endpoints.
+        -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
+
+		<!--
+            Spring AI OpenAI starter
+
+            Provides integration with OpenAI chat/model APIs and usually
+            auto-configures required Spring AI model beans.
+        -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-openai</artifactId>
 		</dependency>
-<!--		<dependency>-->
-<!--			<groupId>org.springframework.ai</groupId>-->
-<!--			<artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>-->
-<!--		</dependency>-->
+
+		<!--
+            JDBC chat memory repository starter
+            Currently commented out.
+
+            If enabled, this starter would provide JDBC-backed chat memory
+            repository support so chat history can be persisted in a relational DB.
+
+            Useful when using:
+            - ChatMemory
+            - JdbcChatMemoryRepository
+            - MessageChatMemoryAdvisor
+        -->
+		<!--
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
+        </dependency>
+        -->
+
+		<!--
+            MySQL JDBC driver
+
+            Runtime only because it is needed when the application runs,
+            not for compilation.
+        -->
 		<dependency>
 			<groupId>com.mysql</groupId>
 			<artifactId>mysql-connector-j</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 
+		<!--
+            MariaDB JDBC driver
+
+            Also runtime only.
+
+            Important note:
+            You currently have BOTH MySQL and MariaDB JDBC drivers.
+            That is sometimes unnecessary unless you are intentionally
+            switching between both databases.
+        -->
 		<dependency>
 			<groupId>org.mariadb.jdbc</groupId>
 			<artifactId>mariadb-java-client</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 
+		<!--
+            Spring AI vector-store advisor support
+
+            Provides advisors such as QuestionAnswerAdvisor that help
+            integrate retrieval results into chat requests. [web:48][web:115]
+        -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-advisors-vector-store</artifactId>
 		</dependency>
 
+		<!--
+            Spring AI RAG support
+
+            Supports retrieval-augmented generation related features
+            and abstractions in the Spring AI ecosystem. [web:115]
+        -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-rag</artifactId>
 		</dependency>
 
+		<!--
+            MariaDB vector store starter
+
+            This enables Spring AI vector store integration backed by
+            MariaDB’s vector search functionality. Spring AI documents
+            MariaDB as a supported vector store backend. [web:120]
+        -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
 		</dependency>
 
+		<!--
+            Lombok
+
+            Reduces boilerplate such as getters, setters, constructors,
+            builders, etc.
+
+            Marked optional so downstream consumers do not inherit it.
+        -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
 		</dependency>
+
+		<!--
+            Spring MVC test starter
+
+            Used for writing MVC/web layer tests.
+            Scope=test means only available during test phase.
+        -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
 	</dependencies>
+
+	<!--
+        Dependency management section
+
+        Imports Spring AI BOM so you do NOT need to put versions on each
+        Spring AI dependency individually.
+
+        This is the recommended Maven style for Spring AI version alignment. [web:119]
+    -->
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
@@ -95,6 +237,18 @@
 
 	<build>
 		<plugins>
+
+			<!--
+                Spring Boot Maven plugin
+
+                Used to:
+                - package executable jars
+                - run Spring Boot apps via Maven
+                - support bootJar/repackage workflow
+
+                Lombok is excluded from final packaging because it is only
+                needed at compile time, not at runtime.
+            -->
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
@@ -107,10 +261,23 @@
 					</excludes>
 				</configuration>
 			</plugin>
+
+			<!--
+                Maven Compiler Plugin
+
+                Explicitly configures annotation processors for Lombok.
+
+                Why needed:
+                Lombok generates code during compilation, so Maven must know
+                that Lombok should run as an annotation processor.
+            -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
+
 				<executions>
+
+					<!-- Compile main source -->
 					<execution>
 						<id>default-compile</id>
 						<phase>compile</phase>
@@ -126,6 +293,8 @@
 							</annotationProcessorPaths>
 						</configuration>
 					</execution>
+
+					<!-- Compile test source -->
 					<execution>
 						<id>default-testCompile</id>
 						<phase>test-compile</phase>
@@ -141,6 +310,7 @@
 							</annotationProcessorPaths>
 						</configuration>
 					</execution>
+
 				</executions>
 			</plugin>
 		</plugins>
